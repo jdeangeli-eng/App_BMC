@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Model Canvas Mentor - Bloques 1 & 2</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel standalone for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Chart.js for visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2pdf.js for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.5);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.4);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.7);
+        }
+        .gradient-border {
+            border: 1px solid transparent;
+            background: linear-gradient(135deg, #1e293b, #0f172a) padding-box,
+                        linear-gradient(135deg, #6366f1, #3b82f6, #10b981) border-box;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 bg-slate-950 selection:bg-indigo-500 selection:text-white">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // ALL 9 CANVAS BLOCKS META
+        const CANVAS_BLOCKS = [
+            { id: 1, key: 'b1', name: "1. Segmentos de Clientes", shortName: "Segmentos", color: "indigo" },
+            { id: 2, key: 'b2', name: "2. Propuesta de Valor", shortName: "Propuesta Valor", color: "emerald" },
+            { id: 3, key: 'b3', name: "3. Canales", shortName: "Canales", color: "sky" },
+            { id: 4, key: 'b4', name: "4. Relación con Clientes", shortName: "Relación Clientes", color: "violet" },
+            { id: 5, key: 'b5', name: "5. Fuentes de Ingreso", shortName: "Ingresos", color: "amber" },
+            { id: 6, key: 'b6', name: "6. Recursos Clave", shortName: "Recursos", color: "cyan" },
+            { id: 7, key: 'b7', name: "7. Actividades Clave", shortName: "Actividades", color: "teal" },
+            { id: 8, key: 'b8', name: "8. Alianzas Clave", shortName: "Alianzas", color: "rose" },
+            { id: 9, key: 'b9', name: "9. Estructura de Costos", shortName: "Costos", color: "orange" },
+        ];
+
+        // BLOCK THEORETICAL BENCHMARKS & QUESTIONS CONFIGURATION
+        const BLOCK_CONFIGS = {
+            1: {
+                title: "Segmentos de Clientes",
+                description: "Define el grupo de personas u organizaciones a las que la empresa dirige sus esfuerzos. En un modelo ideal, el público objetivo está claramente delimitado y segmentado por necesidades y valor.",
+                color: "indigo",
+                q1: { title: "1. Claridad del Perfil", desc: "¿Todo tu equipo describe exactamente al mismo cliente ideal?" },
+                q2: { title: "2. Criterio de Segmentación", desc: "¿Tus clientes compran por estrategia planificada o simplemente 'aparecieron'?" },
+                q3: { title: "3. Rentabilidad vs Esfuerzo (80/20)", desc: "¿Identificas qué 20% te genera el 80% de utilidad?" }
+            },
+            2: {
+                title: "Propuesta de Valor",
+                description: "Representa el conjunto de productos/servicios que crean valor para un segmento específico. Resuelve un problema o satisface una necesidad de manera diferenciada.",
+                color: "emerald",
+                q1: { title: "1. Alivio de Dolores y Solución", desc: "¿Qué dolor crítico o problema principal resuelves a tu cliente y por qué te compran?" },
+                q2: { title: "2. Nivel de Diferenciación", desc: "¿Tu propuesta es percibida como única o te comparan por precio como commodity?" },
+                q3: { title: "3. Coherencia Oferta/Segmento", desc: "¿Adaptas la oferta a cada tipo de cliente o vendes exactamente lo mismo a todos?" }
+            },
+            3: {
+                title: "Canales de Distribución y Venta",
+                description: "Determina cómo la empresa se comunica y alcanza a sus segmentos para entregar la propuesta de valor (fases: comunicación, evaluación, compra, entrega y postventa).",
+                color: "sky",
+                q1: { title: "1. Claridad en el Journey de Compra", desc: "¿Tienes mapeado el recorrido completo desde la prospección hasta la postventa?" },
+                q2: { title: "2. Eficiencia en la Entrega", desc: "¿Tus canales son fluidos y reducen la fricción para que el cliente adquiera la solución?" },
+                q3: { title: "3. Rentabilidad y Métrica de Canales", desc: "¿Mides el costo de conversión y eficacia por cada canal de venta utilizado?" }
+            },
+            4: {
+                title: "Relaciones con Clientes",
+                description: "Describe el tipo de vínculos que la empresa establece con cada segmento (captación, fidelización, estimulación de ventas).",
+                color: "violet",
+                q1: { title: "1. Estrategia de Captación vs Retención", desc: "¿Inviertes más esfuerzo en captar clientes nuevos que en fidelizar la cartera actual?" },
+                q2: { title: "2. Automatización vs Personalización", desc: "¿La relación con el cliente está balanceada según su valor y expectativa?" },
+                q3: { title: "3. Control de Churn y Fidelidad", desc: "¿Saben por qué se van los clientes y cuentan con programa de recomendación o recompra?" }
+            },
+            5: {
+                title: "Fuentes de Ingreso",
+                description: "Representa la caja que la empresa genera de cada segmento. Incluye modelos de precios, frecuencia de cobro y diversificación.",
+                color: "amber",
+                q1: { title: "1. Diversificación de Modelos de Cobro", desc: "¿Dependes de una sola forma de cobrar o cuentas con ingresos recurrentes/suscripción?" },
+                q2: { title: "2. Sensibilidad y Disposición a Pagar", desc: "¿Has validado si los precios reflejan el valor real percibido o dependes del margen justo?" },
+                q3: { title: "3. Previsibilidad del Flujo de Caja", desc: "¿Tu flujo de ingresos es constante y predecible mes a mes?" }
+            },
+            6: {
+                title: "Recursos Clave",
+                description: "Activos más importantes requeridos para que el modelo de negocio funcione (físicos, intelectuales, humanos, financieros).",
+                color: "cyan",
+                q1: { title: "1. Suficiencia de Talento y Capacidad", desc: "¿Cuentas con el personal y la tecnología adecuada para soportar las operaciones?" },
+                q2: { title: "2. Protección de Activos Clave", desc: "¿Tus procesos clave, patentes o marca están protegidos e independizados de personas individuales?" },
+                q3: { title: "3. Vulnerabilidad Operativa", desc: "¿Qué tan expuesto está el negocio ante la falta o fallo de un recurso crítico?" }
+            },
+            7: {
+                title: "Actividades Clave",
+                description: "Las acciones más importantes que debe emprender una empresa para que su modelo de negocio funcione con éxito.",
+                color: "teal",
+                q1: { title: "1. Estandarización de Procesos", desc: "¿Tus actividades clave están documentadas y pueden ejecutarse sin presencia del fundador?" },
+                q2: { title: "2. Enfoque en el 'Core Business'", desc: "¿El 80% del tiempo operativo se dedica a tareas que directamente agregan valor?" },
+                q3: { title: "3. Capacidad de Escalabilidad", desc: "¿Las operaciones pueden duplicarse sin duplicar linealmente los costos fijos?" }
+            },
+            8: {
+                title: "Alianzas Clave",
+                description: "Red de proveedores y socios que hacen que el modelo de negocio funcione, optimizando recursos y reduciendo riesgos.",
+                color: "rose",
+                q1: { title: "1. Red Estratégica de Proveedores", desc: "¿Cuentas con proveedores estratégicos confiables o dependes de relaciones frágiles?" },
+                q2: { title: "2. Nivel de Dependencia de Terceros", desc: "¿Existe riesgo crítico si un aliado o proveedor clave decide interrumpir el servicio?" },
+                q3: { title: "3. Co-creación y Crecimiento Conjunto", desc: "¿Aprovechas alianzas para acceder a nuevos mercados o reducir costos compartidos?" }
+            },
+            9: {
+                title: "Estructura de Costos",
+                description: "Describe todos los costos incurridos para operar el modelo de negocio. Distingue entre costes fijos, variables y economías de escala.",
+                color: "orange",
+                q1: { title: "1. Claridad de Costos Fijos vs Variables", desc: "¿Tienes identificados con exactitud tus costos de estructura y punto de equilibrio?" },
+                q2: { title: "2. Alineación Costo vs Valor", desc: "¿Inviertes recursos principalmente en los bloques que el cliente realmente valora?" },
+                q3: { title: "3. Optimización y Economías de Escala", desc: "¿A medida que vendes más, tu costo unitario disminuye significativamente?" }
+            }
+        };
+
+        const createEmptyBlockData = () => ({
+            q1Score: 5, q1Text: "",
+            q2Score: 5, q2Text: "",
+            q3Score: 5, q3Text: "",
+            accionesActuales: "",
+            metricasActuales: "",
+            mantener: "",
+            corregir: "",
+            nuevoObjetivo: ""
+        });
+
+        // FULL MOCK PRESETS FOR QUICK TESTING
+        const PRESETS = {
+            pymeB2B: {
+                companyName: "TechServe Soluciones B2B",
+                industry: "Servicios Tecnológicos / Consultoría",
+                b1: { q1Score: 4, q1Text: "Cada vendedor atiende a quien pregunte.", q2Score: 3, q2Text: "Por recomendación, sin estrategia.", q3Score: 5, q3Text: "No calculamos costo real de soporte.", accionesActuales: "Cuestionarios informales.", metricasActuales: "Facturación global mensual.", mantener: "Soporte corporativo de alta calidad.", corregir: "Aceptar proyectos de bajo margen.", nuevoObjetivo: "Definir 2 Buyer Personas ideales." },
+                b2: { q1Score: 5, q1Text: "Soporte técnico integral básico.", q2Score: 4, q2Text: "Competidores cobran más bajo.", q3Score: 6, q3Text: "Paquete único para todos.", accionesActualesValor: "Entrevistas en renovaciones.", metricasActualesValor: "Resolución de tickets.", mantenerValor: "Rapidez en incidencias críticas.", corregirValor: "Vender licencias sin acompañamiento.", nuevoObjetivoValor: "Diseñar 2 propuestas diferenciadas." },
+                b3: { q1Score: 5, q1Text: "Venta directa por mail y llamadas.", q2Score: 6, q2Text: "Demora en presupuestos.", q3Score: 4, q3Text: "Sin medición por canal.", accionesActuales: "LinkedIn y llamadas frías.", metricasActuales: "Nivel de leads recibidos.", mantener: "Contacto telefónico rápido.", corregir: "Llamadas sin precalificación.", nuevoObjetivo: "Implementar CRM de ventas." },
+                b4: { q1Score: 6, q1Text: "Reuniones de seguimiento mensual.", q2Score: 5, q2Text: "Interacción manual intensiva.", q3Score: 4, q3Text: "Sin cálculo de churn.", accionesActuales: "Revisiones presenciales.", metricasActuales: "Renovaciones anuales.", mantener: "Trato personalizado.", corregir: "Atender consultas fuera de contrato.", nuevoObjetivo: "Automatizar reporte de valor." },
+                b5: { q1Score: 7, q1Text: "Abonos mensuales fijos.", q2Score: 5, q2Text: "Precios fijos por hora.", q3Score: 6, q3Text: "Recurrencia media aceptable.", accionesActuales: "Facturación recurrente.", metricasActuales: "Ingreso mensual recurrente.", mantener: "Cobro por suscripción.", corregir: "Descuentos no autorizados.", nuevoObjetivo: "Aumentar tarifas a clientes antiguos." },
+                b6: { q1Score: 6, q1Text: "Equipo técnico experimentado.", q2Score: 4, q2Text: "Conocimiento concentrado en 2 senior.", q3Score: 7, q3Text: "Servidores cloud estándar.", accionesActuales: "Capacitaciones internas.", metricasActuales: "Horas de desarrollo.", mantener: "Equipo técnico clave.", corregir: "Documentación escasa.", nuevoObjetivo: "Crear manual de procedimientos." },
+                b7: { q1Score: 5, q1Text: "Soporte y mantenimiento diario.", q2Score: 4, q2Text: "Mucha tarea administrativa manual.", q3Score: 5, q3Text: "Dificultad para escalar.", accionesActuales: "Gestión por tickets.", metricasActuales: "SLA de resolución.", mantener: "Resolución eficiente de fallas.", corregir: "Procesos manuales de facturación.", nuevoObjetivo: "Automatizar onboarding de clientes." },
+                b8: { q1Score: 6, q1Text: "Partnerships con marcas de software.", q2Score: 5, q2Text: "Dependencia de 1 mayorista.", q3Score: 4, q3Text: "Pocas alianzas cruzadas.", accionesActuales: "Reuniones de canal.", metricasActuales: "Descuentos de fabricante.", mantener: "Alianza con partner principal.", corregir: "Exclusividad no remunerada.", nuevoObjetivo: "Sumar 2 proveedores alternativos." },
+                b9: { q1Score: 6, q1Text: "Costos fijos de salarios y licencias.", q2Score: 5, q2Text: "Gasto elevado en horas extra.", q3Score: 4, q3Text: "Sin economías de escala marcadas.", accionesActuales: "Presupuesto anual.", metricasActuales: "Margen operativo bruto.", mantener: "Control de gastos de oficina.", corregir: "Horas hombre desperdiciadas.", nuevoObjetivo: "Optimizar costo de servidores cloud." }
+            }
+        };
+
+        function App() {
+            const [selectedBlock, setSelectedBlock] = useState(1); // 1 to 9
+            const [activeTab, setActiveTab] = useState('diagnostico'); // 'teoria', 'diagnostico', 'tablero', 'global'
+            
+            // Initialize form state for all 9 blocks
+            const [formData, setFormData] = useState(() => {
+                const saved = localStorage.getItem('bm_mentor_data_v3');
+                if (saved) {
+                    try { return JSON.parse(saved); } catch(e) { console.error(e); }
+                }
+                const initialBlocks = {};
+                for (let i = 1; i <= 9; i++) {
+                    initialBlocks[`b${i}`] = createEmptyBlockData();
+                }
+                return { companyName: "", industry: "", ...initialBlocks };
+            });
+
+            const [isAnalyzing, setIsAnalyzing] = useState(false);
+            const [analysisResult, setAnalysisResult] = useState(() => {
+                const savedAnalysis = localStorage.getItem('bm_mentor_analysis_v3');
+                if (savedAnalysis) {
+                    try { return JSON.parse(savedAnalysis); } catch(e) { console.error(e); }
+                }
+                const initialAnalyses = {};
+                for (let i = 1; i <= 9; i++) { initialAnalyses[i] = null; }
+                return initialAnalyses;
+            });
+
+            const [toastMessage, setToastMessage] = useState(null);
+            const [apiError, setApiError] = useState(null);
+
+            const chartRef = useRef(null);
+            const chartInstance = useRef(null);
+            const globalChartRef = useRef(null);
+            const globalChartInstance = useRef(null);
+
+            // Auto-save form state to LocalStorage
+            useEffect(() => {
+                localStorage.setItem('bm_mentor_data_v3', JSON.stringify(formData));
+            }, [formData]);
+
+            // Auto-save analysis results to LocalStorage
+            useEffect(() => {
+                if (analysisResult) {
+                    localStorage.setItem('bm_mentor_analysis_v3', JSON.stringify(analysisResult));
+                }
+            }, [analysisResult]);
+
+            const showToast = (msg) => {
+                setToastMessage(msg);
+                setTimeout(() => setToastMessage(null), 3500);
+            };
+
+            const loadPreset = (presetKey) => {
+                const preset = PRESETS[presetKey];
+                if (!preset) return;
+                
+                const updated = { ...formData, companyName: preset.companyName, industry: preset.industry };
+                for (let i = 1; i <= 9; i++) {
+                    if (preset[`b${i}`]) {
+                        updated[`b${i}`] = { ...createEmptyBlockData(), ...preset[`b${i}`] };
+                    }
+                }
+                setFormData(updated);
+                showToast(`Datos cargados para: ${preset.companyName}`);
+            };
+
+            const handleReset = () => {
+                if (window.confirm("¿Deseas reiniciar todo el diagnóstico e información guardada de los 9 bloques?")) {
+                    const emptyBlocks = {};
+                    for (let i = 1; i <= 9; i++) { emptyBlocks[`b${i}`] = createEmptyBlockData(); }
+                    const emptyState = { companyName: "", industry: "", ...emptyBlocks };
+                    
+                    const emptyAnalyses = {};
+                    for (let i = 1; i <= 9; i++) { emptyAnalyses[i] = null; }
+
+                    setFormData(emptyState);
+                    setAnalysisResult(emptyAnalyses);
+                    localStorage.removeItem('bm_mentor_data_v3');
+                    localStorage.removeItem('bm_mentor_analysis_v3');
+                    showToast("Formulario e historial reiniciados por completo");
+                }
+            };
+
+            const handleInputChange = (blockKey, field, value) => {
+                if (blockKey === 'root') {
+                    setFormData(prev => ({ ...prev, [field]: value }));
+                } else {
+                    setFormData(prev => ({
+                        ...prev,
+                        [blockKey]: { ...prev[blockKey], [field]: value }
+                    }));
+                }
+            };
+
+            const computeLocalDiagnostic = (blockNum) => {
+                const blockKey = `b${blockNum}`;
+                const data = formData[blockKey] || createEmptyBlockData();
+                const config = BLOCK_CONFIGS[blockNum];
+
+                const score1 = (data.q1Score || 5) * 10;
+                const score2 = (data.q2Score || 5) * 10;
+                const score3 = (data.q3Score || 5) * 10;
+                
+                const hasMetrics = data.metricasActuales && data.metricasActuales.length > 15;
+                const scoreMetricas = hasMetrics ? 75 : 35;
+
+                const hasActions = data.accionesActuales && data.accionesActuales.length > 15;
+                const scoreAcciones = hasActions ? 75 : 35;
+
+                const overallScore = Math.round((score1 * 0.25) + (score2 * 0.25) + (score3 * 0.2) + (scoreMetricas * 0.15) + (scoreAcciones * 0.15));
+                
+                let nivel = overallScore >= 75 ? "Alineado / Consolidado" : (overallScore >= 50 ? "En Desarrollo / Consciente" : "Riesgo Operativo / Reactivo");
+                let colorClass = overallScore >= 75 ? "text-emerald-400" : (overallScore >= 50 ? "text-amber-400" : "text-rose-400");
+
+                return {
+                    overallScore, nivel, colorClass,
+                    scores: { claridad: score1, criterio: score2, rentabilidad: score3, metricas: scoreMetricas, investigacion: scoreAcciones },
+                    diagnosticoEjecutivo: `El negocio presenta una madurez de ${overallScore}/100 en el bloque de ${config.title}. ${overallScore < 50 ? 'Se identifican brechas estructurales que restan eficiencia y claridad comercial.' : 'Existe una base funcional que requiere profundizar en métricas y sistematización para escalar.'}`,
+                    puntosFuertes: [data.mantener ? `Punto a consolidar: "${data.mantener}"` : "Capacidad técnica y conocimiento operativo del sector.", "Predisposición al cambio y mejora continua."],
+                    riesgosCriticos: [score3 < 60 ? `Atención al control de rendimiento en ${config.title}.` : "Falta de estandarización en procesos.", scoreMetricas < 50 ? "Ausencia de métricas clave para la toma de decisiones." : "Dependencia de acciones reactivas."],
+                    recomendacionesEstrategicas: [
+                        { titulo: `Optimización de ${config.title}`, descripcion: "Implementar un protocolo claro y métricas semanales de desempeño.", prioridad: "Alta", plazo: "15 Días" },
+                        { titulo: "Sistematización y Documentación", descripcion: "Estandarizar el procedimiento para reducir la variabilidad del servicio/producto.", prioridad: "Media", plazo: "30 Días" }
+                    ],
+                    planAccion: [
+                        { fase: "Semana 1", tarea: `Socializar prioridades de ${config.title} con el equipo clave.` },
+                        { fase: "Semana 2", tarea: `Ejecutar la corrección identificada: "${data.corregir || 'Optimizar procesos'}"` },
+                        { fase: "Semana 3", tarea: "Diseñar el primer tablero de métricas específicas para este bloque." },
+                        { fase: "Semana 4", tarea: `Consolidar objetivo: "${data.nuevoObjetivo || 'Estandarizar entregables'}"` }
+                    ]
+                };
+            };
+
+            const runAIDiagnostic = async () => {
+                setIsAnalyzing(true);
+                setApiError(null);
+
+                const blockNum = selectedBlock;
+                const config = BLOCK_CONFIGS[blockNum];
+                const blockData = formData[`b${blockNum}`];
+                const localFallback = computeLocalDiagnostic(blockNum);
+
+                const systemPrompt = `Eres un Consultor Senior de Negocios experto en la metodología Osterwalder. 
+Analiza las respuestas para el BLOQUE ${blockNum}: ${config.title.toUpperCase()} y genera un diagnóstico JSON estructurado.
+
+Formato JSON requerido:
+{
+  "overallScore": number (0 a 100),
+  "nivel": string,
+  "scores": {
+    "claridad": number,
+    "criterio": number,
+    "rentabilidad": number,
+    "metricas": number,
+    "investigacion": number
+  },
+  "diagnosticoEjecutivo": "string",
+  "puntosFuertes": ["string", "string"],
+  "riesgosCriticos": ["string", "string"],
+  "recomendacionesEstrategicas": [
+    { "titulo": "string", "descripcion": "string", "prioridad": "Alta" | "Media", "plazo": "string" }
+  ],
+  "planAccion": [
+    { "fase": "Semana 1", "tarea": "string" },
+    { "fase": "Semana 2", "tarea": "string" },
+    { "fase": "Semana 3", "tarea": "string" },
+    { "fase": "Semana 4", "tarea": "string" }
+  ]
+}`;
+
+                const userQuery = `Empresa: ${formData.companyName || "Sin Nombre"} | Sector: ${formData.industry || "General"}
+Bloque evaluado: ${config.title}
+Respuestas: ${JSON.stringify(blockData)}`;
+
+                try {
+                    const apiKey = ""; // Built-in runtime API key resolution
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: userQuery }] }],
+                            systemInstruction: { parts: [{ text: systemPrompt }] },
+                            generationConfig: { responseMimeType: "application/json" }
+                        })
+                    });
+
+                    if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+                    const result = await response.json();
+                    const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    if (jsonText) {
+                        const parsed = JSON.parse(jsonText);
+                        let colorClass = parsed.overallScore >= 75 ? "text-emerald-400" : (parsed.overallScore >= 50 ? "text-amber-400" : "text-rose-400");
+                        setAnalysisResult(prev => ({ ...prev, [blockNum]: { ...parsed, colorClass } }));
+                        showToast(`¡Diagnóstico para Bloque ${blockNum} completado!`);
+                        setActiveTab('tablero');
+                    } else {
+                        throw new Error("Respuesta vacía");
+                    }
+                } catch (err) {
+                    console.warn("Utilizando motor de diagnóstico reflexivo local:", err);
+                    setApiError("Diagnóstico reflexivo generado mediante motor analítico interno.");
+                    setAnalysisResult(prev => ({ ...prev, [blockNum]: localFallback }));
+                    setActiveTab('tablero');
+                    showToast(`Diagnóstico Bloque ${blockNum} generado`);
+                } finally {
+                    setIsAnalyzing(false);
+                }
+            };
+
+            const generatePDFReport = () => {
+                const element = document.getElementById('pdf-report-content');
+                if (!element) return;
+
+                showToast("Generando reporte PDF completo...");
+
+                const opt = {
+                    margin:       [10, 10, 10, 10],
+                    filename:     `Reporte_Mentoria_Canvas_${formData.companyName ? formData.companyName.replace(/\s+/g, '_') : 'Empresa'}.pdf`,
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#090d16' },
+                    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                if (window.html2pdf) {
+                    window.html2pdf().set(opt).from(element).save();
+                } else {
+                    window.print();
+                }
+            };
+
+            useEffect(() => {
+                const currentAnalysis = analysisResult[selectedBlock];
+                if (activeTab === 'tablero' && currentAnalysis && chartRef.current) {
+                    if (chartInstance.current) chartInstance.current.destroy();
+
+                    const ctx = chartRef.current.getContext('2d');
+                    chartInstance.current = new Chart(ctx, {
+                        type: 'radar',
+                        data: {
+                            labels: ['Criterio 1', 'Criterio 2', 'Criterio 3', 'Métricas', 'Acciones/Investigación'],
+                            datasets: [{
+                                label: `Madurez Bloque ${selectedBlock} (%)`,
+                                data: [
+                                    currentAnalysis.scores.claridad,
+                                    currentAnalysis.scores.criterio,
+                                    currentAnalysis.scores.rentabilidad,
+                                    currentAnalysis.scores.metricas,
+                                    currentAnalysis.scores.investigacion
+                                ],
+                                backgroundColor: 'rgba(99, 102, 241, 0.25)',
+                                borderColor: '#6366f1',
+                                borderWidth: 2,
+                                pointBackgroundColor: '#38bdf8',
+                                pointBorderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                r: {
+                                    angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                                    pointLabels: { color: '#cbd5e1', font: { size: 10, family: 'Inter' } },
+                                    ticks: { backdropColor: 'transparent', color: '#64748b', stepSize: 20, beginAtZero: true, max: 100 }
+                                }
+                            },
+                            plugins: { legend: { display: false } }
+                        }
+                    });
+                }
+            }, [activeTab, selectedBlock, analysisResult]);
+
+            useEffect(() => {
+                if (activeTab === 'global' && globalChartRef.current) {
+                    if (globalChartInstance.current) globalChartInstance.current.destroy();
+
+                    const labels = CANVAS_BLOCKS.map(b => b.shortName);
+                    const dataPoints = CANVAS_BLOCKS.map(b => {
+                        const res = analysisResult[b.id];
+                        return res ? res.overallScore : 0;
+                    });
+
+                    const ctx = globalChartRef.current.getContext('2d');
+                    globalChartInstance.current = new Chart(ctx, {
+                        type: 'radar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Madurez del Modelo de Negocio (%)',
+                                data: dataPoints,
+                                backgroundColor: 'rgba(16, 185, 129, 0.25)',
+                                borderColor: '#10b981',
+                                borderWidth: 2,
+                                pointBackgroundColor: '#38bdf8',
+                                pointBorderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                r: {
+                                    angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                                    pointLabels: { color: '#cbd5e1', font: { size: 10, family: 'Inter' } },
+                                    ticks: { backdropColor: 'transparent', color: '#64748b', stepSize: 20, beginAtZero: true, max: 100 }
+                                }
+                            },
+                            plugins: { legend: { display: false } }
+                        }
+                    });
+                }
+            }, [activeTab, analysisResult]);
+
+            // Compute global maturity average
+            const completedCount = Object.values(analysisResult).filter(v => v !== null).length;
+            const globalScoreSum = Object.values(analysisResult).reduce((acc, curr) => acc + (curr ? curr.overallScore : 0), 0);
+            const globalAverage = completedCount > 0 ? Math.round(globalScoreSum / completedCount) : 0;
+
+            let globalNivel = globalAverage >= 75 ? "Modelo Consolidado & Escalable" : (globalAverage >= 50 ? "Modelo en Ajuste / Transición" : "Modelo Desalineado / Incipiente");
+            let globalColorClass = globalAverage >= 75 ? "text-emerald-400" : (globalAverage >= 50 ? "text-amber-400" : "text-rose-400");
+
+            return (
+                <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+                    {/* TOAST NOTIFICATION */}
+                    {toastMessage && (
+                        <div className="fixed bottom-5 right-5 z-50 bg-indigo-600 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 animate-bounce">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span className="font-medium text-sm">{toastMessage}</span>
+                        </div>
+                    )}
+
+                    {/* TOP NAVIGATION HEADER */}
+                    <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-emerald-500 to-cyan-400 flex items-center justify-center font-black text-xl shadow-lg text-white">
+                                    M
+                                </div>
+                                <div>
+                                    <h1 className="font-bold text-lg leading-tight text-white flex items-center gap-2">
+                                        Business Model Canvas Mentor
+                                        <span className="text-xs font-normal bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                            9 Bloques Completos
+                                        </span>
+                                    </h1>
+                                    <p className="text-xs text-slate-400">Plataforma Integral de Diagnóstico y Transformación de Negocio</p>
+                                </div>
+                            </div>
+
+                            {/* PRESET LOADERS & ACTIONS */}
+                            <div className="flex items-center gap-2">
+                                <div className="hidden md:flex items-center gap-1 bg-slate-800 p-1 rounded-xl text-xs border border-slate-700">
+                                    <span className="text-slate-400 px-2 font-medium">Ejemplo:</span>
+                                    <button onClick={() => loadPreset('pymeB2B')} className="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 transition font-medium">PyME B2B</button>
+                                </div>
+                                <button onClick={() => setActiveTab('global')} className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs shadow-lg transition flex items-center gap-1.5">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                    Dashboard Global ({completedCount}/9)
+                                </button>
+                                <button onClick={handleReset} className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition border border-slate-700" title="Reiniciar datos">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* CANVAS BLOCKS TRACKER BAR */}
+                        <div className="bg-slate-950/90 border-t border-slate-800/80 overflow-x-auto custom-scrollbar">
+                            <div className="max-w-7xl mx-auto px-4 flex items-center whitespace-nowrap py-2.5 gap-2 text-xs">
+                                {CANVAS_BLOCKS.map(block => {
+                                    const isCurrent = selectedBlock === block.id && activeTab !== 'global';
+                                    const hasAnalysis = analysisResult[block.id] !== null;
+                                    return (
+                                        <button
+                                            key={block.id}
+                                            onClick={() => {
+                                                setSelectedBlock(block.id);
+                                                if (activeTab === 'global') setActiveTab('diagnostico');
+                                            }}
+                                            className={`px-3 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition ${
+                                                isCurrent 
+                                                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' 
+                                                    : 'bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 cursor-pointer'
+                                            }`}
+                                        >
+                                            <span className={`w-2 h-2 rounded-full ${isCurrent ? 'bg-white animate-pulse' : (hasAnalysis ? 'bg-emerald-400' : 'bg-slate-600')}`}></span>
+                                            {block.name}
+                                            {hasAnalysis && <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1 rounded">✓</span>}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* MAIN CONTENT AREA */}
+                    <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                        
+                        {/* TABS HEADER */}
+                        <div className="flex flex-wrap border-b border-slate-800 mb-6 gap-2">
+                            <button
+                                onClick={() => setActiveTab('diagnostico')}
+                                className={`px-4 py-3 font-medium text-sm flex items-center gap-2 border-b-2 transition ${
+                                    activeTab === 'diagnostico' 
+                                        ? 'border-indigo-500 text-indigo-400 bg-indigo-500/5 rounded-t-lg' 
+                                        : 'border-transparent text-slate-400 hover:text-slate-200'
+                                }`}
+                            >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                Formulario Reflexivo
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('teoria')}
+                                className={`px-4 py-3 font-medium text-sm flex items-center gap-2 border-b-2 transition ${
+                                    activeTab === 'teoria' 
+                                        ? 'border-indigo-500 text-indigo-400 bg-indigo-500/5 rounded-t-lg' 
+                                        : 'border-transparent text-slate-400 hover:text-slate-200'
+                                }`}
+                            >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                Marco Teórico Osterwalder
+                            </button>
+                            <button
+                                onClick={() => {
+                                    if (analysisResult[selectedBlock]) setActiveTab('tablero');
+                                    else showToast("Completa las respuestas y presiona 'Generar Diagnóstico'");
+                                }}
+                                className={`px-4 py-3 font-medium text-sm flex items-center gap-2 border-b-2 transition ${
+                                    activeTab === 'tablero' 
+                                        ? 'border-indigo-500 text-indigo-400 bg-indigo-500/5 rounded-t-lg' 
+                                        : 'border-transparent text-slate-400 hover:text-slate-200'
+                                } ${!analysisResult[selectedBlock] ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                Diagnóstico Individual
+                                {analysisResult[selectedBlock] && <span className="w-2 h-2 rounded-full bg-emerald-400"></span>}
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('global')}
+                                className={`px-4 py-3 font-medium text-sm flex items-center gap-2 border-b-2 transition ${
+                                    activeTab === 'global' 
+                                        ? 'border-emerald-500 text-emerald-400 bg-emerald-500/5 rounded-t-lg' 
+                                        : 'border-transparent text-slate-400 hover:text-slate-200'
+                                }`}
+                            >
+                                <svg className="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 30.557A9.996 9.996 0 0012 20c5.523 0 10-4.477 10-10S17.523 0 12 0 2 4.477 2 10c0 4.991 3.657 9.128 8.438 9.878v10.679z"></path></svg>
+                                Dashboard Ejecutivo Global ({completedCount}/9)
+                            </button>
+                        </div>
+
+                        {/* --- TAB 1: MARCO TEORICO --- */}
+                        {activeTab === 'teoria' && (
+                            <div className="space-y-6 max-w-4xl">
+                                <div className="glass-panel p-6 rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-slate-900 to-indigo-950/40 space-y-4">
+                                    <div className="flex items-start gap-4">
+                                        <div className="p-3 bg-indigo-600/20 text-indigo-400 rounded-xl border border-indigo-500/30">
+                                            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                        </div>
+                                        <div>
+                                            <span className="text-xs font-semibold text-indigo-400 tracking-wider uppercase">Bloque {selectedBlock} • Osterwalder Benchmark</span>
+                                            <h2 className="text-2xl font-bold text-white mt-1">{BLOCK_CONFIGS[selectedBlock].title}</h2>
+                                            <p className="text-slate-300 mt-2 text-sm leading-relaxed">
+                                                {BLOCK_CONFIGS[selectedBlock].description}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 flex justify-between items-center">
+                                    <p className="text-xs text-slate-300">Responde las preguntas reflexivas en el formulario para calibrar este bloque.</p>
+                                    <button onClick={() => setActiveTab('diagnostico')} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium">Ir al Formulario</button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- TAB 2: FORMULARIO DIAGNOSTICO --- */}
+                        {activeTab === 'diagnostico' && (
+                            <div className="space-y-8">
+                                {/* DATOS GENERALES */}
+                                <div className="glass-panel p-6 rounded-2xl border border-slate-800">
+                                    <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                                        <span className="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs font-bold">A</span>
+                                        Contexto de la Empresa
+                                    </h3>
+                                    <div className="grid md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-xs font-medium text-slate-300 mb-1">Nombre del Negocio / Proyecto</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.companyName}
+                                                onChange={(e) => handleInputChange('root', 'companyName', e.target.value)}
+                                                placeholder="Ej. TechServe B2B S.A."
+                                                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-medium text-slate-300 mb-1">Industria / Sector</label>
+                                            <input 
+                                                type="text" 
+                                                value={formData.industry}
+                                                onChange={(e) => handleInputChange('root', 'industry', e.target.value)}
+                                                placeholder="Ej. Servicios B2B, Gastronomía, SaaS, Retail"
+                                                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* FORMULARIO DEL BLOQUE SELECCIONADO */}
+                                {(() => {
+                                    const blockKey = `b${selectedBlock}`;
+                                    const blockData = formData[blockKey] || createEmptyBlockData();
+                                    const config = BLOCK_CONFIGS[selectedBlock];
+
+                                    return (
+                                        <div className="space-y-6">
+                                            <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-6">
+                                                <div className="border-b border-slate-800 pb-3 flex justify-between items-center">
+                                                    <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                                                        <span className="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs font-bold">{selectedBlock}</span>
+                                                        Bloque {selectedBlock}: Preguntas Reflexivas de {config.title}
+                                                    </h3>
+                                                    <span className="text-xs text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full border border-indigo-500/20 font-medium">
+                                                        Puntuación actual: {Math.round(((blockData.q1Score + blockData.q2Score + blockData.q3Score) / 3) * 10)}%
+                                                    </span>
+                                                </div>
+
+                                                {/* Q1 */}
+                                                <div className="space-y-3 bg-slate-900/50 p-4 rounded-xl border border-slate-800/80">
+                                                    <div className="flex justify-between items-start">
+                                                        <div>
+                                                            <h4 className="text-sm font-semibold text-indigo-300">{config.q1.title}</h4>
+                                                            <p className="text-xs text-slate-400">{config.q1.desc}</p>
+                                                        </div>
+                                                        <span className="text-xs font-bold px-2.5 py-1 bg-indigo-500/20 text-indigo-300 rounded-lg">{blockData.q1Score} / 10</span>
+                                                    </div>
+                                                    <input type="range" min="1" max="10" value={blockData.q1Score} onChange={(e) => handleInputChange(blockKey, 'q1Score', parseInt(e.target.value))} className="w-full accent-indigo-500 cursor-pointer" />
+                                                    <textarea rows="2" value={blockData.q1Text} onChange={(e) => handleInputChange(blockKey, 'q1Text', e.target.value)} placeholder="Detalla las observaciones del negocio..." className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition" />
+                                                </div>
+
+                                                {/* Q2 */}
+                                                <div className="space-y-3 bg-slate-900/50 p-4 rounded-xl border border-slate-800/80">
+                                                    <div className="flex justify-between items-start">
+                                                        <div>
+                                                            <h4 className="text-sm font-semibold text-indigo-300">{config.q2.title}</h4>
+                                                            <p className="text-xs text-slate-400">{config.q2.desc}</p>
+                                                        </div>
+                                                        <span className="text-xs font-bold px-2.5 py-1 bg-indigo-500/20 text-indigo-300 rounded-lg">{blockData.q2Score} / 10</span>
+                                                    </div>
+                                                    <input type="range" min="1" max="10" value={blockData.q2Score} onChange={(e) => handleInputChange(blockKey, 'q2Score', parseInt(e.target.value))} className="w-full accent-indigo-500 cursor-pointer" />
+                                                    <textarea rows="2" value={blockData.q2Text} onChange={(e) => handleInputChange(blockKey, 'q2Text', e.target.value)} placeholder="Explica la dinámica actual..." className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition" />
+                                                </div>
+
+                                                {/* Q3 */}
+                                                <div className="space-y-3 bg-slate-900/50 p-4 rounded-xl border border-slate-800/80">
+                                                    <div className="flex justify-between items-start">
+                                                        <div>
+                                                            <h4 className="text-sm font-semibold text-indigo-300">{config.q3.title}</h4>
+                                                            <p className="text-xs text-slate-400">{config.q3.desc}</p>
+                                                        </div>
+                                                        <span className="text-xs font-bold px-2.5 py-1 bg-indigo-500/20 text-indigo-300 rounded-lg">{blockData.q3Score} / 10</span>
+                                                    </div>
+                                                    <input type="range" min="1" max="10" value={blockData.q3Score} onChange={(e) => handleInputChange(blockKey, 'q3Score', parseInt(e.target.value))} className="w-full accent-indigo-500 cursor-pointer" />
+                                                    <textarea rows="2" value={blockData.q3Text} onChange={(e) => handleInputChange(blockKey, 'q3Text', e.target.value)} placeholder="Detalla el control y rendimiento..." className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition" />
+                                                </div>
+                                            </div>
+
+                                            {/* ACCIONES Y METRICAS */}
+                                            <div className="glass-panel p-6 rounded-2xl border border-slate-800 grid md:grid-cols-2 gap-4">
+                                                <div>
+                                                    <label className="block text-xs font-semibold text-slate-300 mb-1">Acciones actuales desarrolladas en este bloque:</label>
+                                                    <textarea rows="3" value={blockData.accionesActuales} onChange={(e) => handleInputChange(blockKey, 'accionesActuales', e.target.value)} placeholder="Procedimientos, rutina diaria o iniciativas activas..." className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-indigo-500" />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-xs font-semibold text-slate-300 mb-1">Métricas clave de seguimiento utilizadas:</label>
+                                                    <textarea rows="3" value={blockData.metricasActuales} onChange={(e) => handleInputChange(blockKey, 'metricasActuales', e.target.value)} placeholder="Indicadores o KPIs de control..." className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-indigo-500" />
+                                                </div>
+                                            </div>
+
+                                            {/* MATRIZ DE ACCION */}
+                                            <div className="glass-panel p-6 rounded-2xl border border-slate-800 grid md:grid-cols-3 gap-4">
+                                                <div className="bg-emerald-950/20 p-4 rounded-xl border border-emerald-500/20">
+                                                    <label className="block text-xs font-bold text-emerald-400 mb-1">MANTENER:</label>
+                                                    <textarea rows="2" value={blockData.mantener} onChange={(e) => handleInputChange(blockKey, 'mantener', e.target.value)} placeholder="Fortalezas a preservar..." className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-slate-200" />
+                                                </div>
+                                                <div className="bg-rose-950/20 p-4 rounded-xl border border-rose-500/20">
+                                                    <label className="block text-xs font-bold text-rose-400 mb-1">CORREGIR / ELIMINAR:</label>
+                                                    <textarea rows="2" value={blockData.corregir} onChange={(e) => handleInputChange(blockKey, 'corregir', e.target.value)} placeholder="Prácticas ineficientes o cuellos de botella..." className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-slate-200" />
+                                                </div>
+                                                <div className="bg-indigo-950/20 p-4 rounded-xl border border-indigo-500/20">
+                                                    <label className="block text-xs font-bold text-indigo-400 mb-1">NUEVO OBJETIVO:</label>
+                                                    <textarea rows="2" value={blockData.nuevoObjetivo} onChange={(e) => handleInputChange(blockKey, 'nuevoObjetivo', e.target.value)} placeholder="Meta prioritaria a 30 días..." className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-slate-200" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })()}
+
+                                {/* BUTTON SUBMIT ANALYSIS */}
+                                <div className="flex justify-between items-center pt-2">
+                                    <div className="text-xs text-slate-400">
+                                        Bloque {selectedBlock} de 9
+                                    </div>
+                                    <button
+                                        onClick={runAIDiagnostic}
+                                        disabled={isAnalyzing}
+                                        className="px-8 py-3.5 bg-gradient-to-r from-indigo-600 via-indigo-500 to-emerald-500 hover:from-indigo-500 hover:to-emerald-400 text-white font-bold rounded-xl shadow-xl shadow-indigo-600/25 flex items-center justify-center gap-3 transition transform active:scale-95 disabled:opacity-50"
+                                    >
+                                        {isAnalyzing ? (
+                                            <>
+                                                <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                                <span>Generando Diagnóstico Bloque {selectedBlock}...</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                                <span>Generar Diagnóstico Bloque {selectedBlock}</span>
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- TAB 3: TABLERO DE DIAGNOSTICO INDIVIDUAL --- */}
+                        {activeTab === 'tablero' && analysisResult[selectedBlock] && (
+                            <div className="space-y-6">
+                                {apiError && (
+                                    <div className="p-3 bg-amber-500/10 border border-amber-500/30 text-amber-300 rounded-xl text-xs flex items-center gap-2">
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        {apiError}
+                                    </div>
+                                )}
+
+                                {/* HEADER DEL TABLERO */}
+                                <div className="gradient-border p-6 rounded-2xl flex flex-wrap items-center justify-between gap-6">
+                                    <div className="space-y-1">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                                Bloque {selectedBlock}: {BLOCK_CONFIGS[selectedBlock].title}
+                                            </span>
+                                            <span className="text-xs text-slate-400">
+                                                {formData.companyName || "Empresa Diagnosticada"}
+                                            </span>
+                                        </div>
+                                        <h2 className="text-2xl font-black text-white">Tablero Estratégico Osterwalder</h2>
+                                    </div>
+
+                                    {/* SCORE OVERALL DIAL */}
+                                    <div className="flex items-center gap-4 bg-slate-900/80 px-5 py-3 rounded-xl border border-slate-800">
+                                        <div className="text-center">
+                                            <div className={`text-3xl font-black ${analysisResult[selectedBlock].colorClass}`}>
+                                                {analysisResult[selectedBlock].overallScore} <span className="text-sm text-slate-500 font-normal">/ 100</span>
+                                            </div>
+                                            <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Índice de Madurez</div>
+                                        </div>
+                                        <div className="h-10 w-px bg-slate-800"></div>
+                                        <div>
+                                            <div className="text-xs font-bold text-slate-200">{analysisResult[selectedBlock].nivel}</div>
+                                            <div className="text-[11px] text-slate-400">Evaluación del Bloque</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* RADAR & DIAGNOSTICO */}
+                                <div className="grid lg:grid-cols-12 gap-6">
+                                    <div className="lg:col-span-5 glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                                        <h3 className="text-sm font-bold text-white mb-2 flex items-center justify-between">
+                                            <span>Evaluación Radar del Bloque {selectedBlock}</span>
+                                        </h3>
+                                        <div className="relative h-64 w-full">
+                                            <canvas ref={chartRef}></canvas>
+                                        </div>
+                                    </div>
+
+                                    <div className="lg:col-span-7 glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+                                        <h3 className="text-base font-bold text-white">Diagnóstico Ejecutivo</h3>
+                                        <p className="text-sm text-slate-300 bg-slate-900/60 p-4 rounded-xl border border-slate-800/80 leading-relaxed">
+                                            {analysisResult[selectedBlock].diagnosticoEjecutivo}
+                                        </p>
+
+                                        <div className="grid sm:grid-cols-2 gap-4">
+                                            <div className="bg-emerald-950/20 p-4 rounded-xl border border-emerald-500/20">
+                                                <h4 className="text-xs font-bold text-emerald-400 mb-2 uppercase">Fortalezas</h4>
+                                                <ul className="space-y-1 text-xs text-slate-300">
+                                                    {analysisResult[selectedBlock].puntosFuertes.map((pf, i) => <li key={i}>• {pf}</li>)}
+                                                </ul>
+                                            </div>
+
+                                            <div className="bg-rose-950/20 p-4 rounded-xl border border-rose-500/20">
+                                                <h4 className="text-xs font-bold text-rose-400 mb-2 uppercase">Vulnerabilidades</h4>
+                                                <ul className="space-y-1 text-xs text-slate-300">
+                                                    {analysisResult[selectedBlock].riesgosCriticos.map((rc, i) => <li key={i}>• {rc}</li>)}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* RECOMENDACIONES */}
+                                <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+                                    <h3 className="text-base font-bold text-white">Recomendaciones Estratégicas para Bloque {selectedBlock}</h3>
+                                    <div className="grid md:grid-cols-2 gap-4">
+                                        {analysisResult[selectedBlock].recomendacionesEstrategicas.map((rec, i) => (
+                                            <div key={i} className="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
+                                                <div className="flex justify-between text-[10px] text-slate-400 font-bold">
+                                                    <span className="bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded">Prioridad {rec.prioridad}</span>
+                                                    <span>Plazo: {rec.plazo}</span>
+                                                </div>
+                                                <h4 className="text-xs font-bold text-white">{rec.titulo}</h4>
+                                                <p className="text-xs text-slate-300 leading-relaxed">{rec.descripcion}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* BOTTOM NAV TO NEXT BLOCK */}
+                                <div className="p-5 bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 rounded-2xl border border-indigo-500/30 flex flex-wrap items-center justify-between gap-4">
+                                    <div>
+                                        <h4 className="text-sm font-bold text-white">
+                                            {selectedBlock < 9 ? `Avanzar al Bloque ${selectedBlock + 1}: ${BLOCK_CONFIGS[selectedBlock + 1].title}` : "Ver Dashboard Ejecutivo Global de 9 Bloques"}
+                                        </h4>
+                                        <p className="text-xs text-slate-400">
+                                            Progreso guardado automáticamente en tu navegador.
+                                        </p>
+                                    </div>
+                                    {selectedBlock < 9 ? (
+                                        <button 
+                                            onClick={() => {
+                                                setSelectedBlock(selectedBlock + 1);
+                                                setActiveTab('diagnostico');
+                                            }}
+                                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-xl text-xs flex items-center gap-2 shadow-lg transition"
+                                        >
+                                            Avanzar al Bloque {selectedBlock + 1}
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                                        </button>
+                                    ) : (
+                                        <button 
+                                            onClick={() => setActiveTab('global')}
+                                            className="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-medium rounded-xl text-xs flex items-center gap-2 shadow-lg transition"
+                                        >
+                                            Ir al Dashboard Global (9 Bloques)
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- TAB 4: DASHBOARD EJECUTIVO GLOBAL DE REPORTE Y EXPORTACION PDF --- */}
+                        {activeTab === 'global' && (
+                            <div className="space-y-8" id="pdf-report-content">
+                                
+                                {/* GLOBAL HEADER & EXPORT CONTROLS */}
+                                <div className="gradient-border p-6 rounded-2xl flex flex-wrap items-center justify-between gap-6">
+                                    <div className="space-y-1">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                                Reporte de Mentoría Integral
+                                            </span>
+                                            <span className="text-xs text-slate-400">
+                                                {formData.companyName || "Empresa Mapeada"} {formData.industry ? `• ${formData.industry}` : ''}
+                                            </span>
+                                        </div>
+                                        <h2 className="text-2xl font-black text-white">Dashboard Ejecutivo Global (9 Bloques Canvas)</h2>
+                                        <p className="text-xs text-slate-300">
+                                            Evaluación consolidada del modelo de negocio según Alexander Osterwalder.
+                                        </p>
+                                    </div>
+
+                                    {/* GLOBAL SCORE & PDF BUTTON */}
+                                    <div className="flex flex-wrap items-center gap-4">
+                                        <div className="flex items-center gap-4 bg-slate-900/90 px-5 py-3 rounded-xl border border-slate-800">
+                                            <div className="text-center">
+                                                <div className={`text-3xl font-black ${globalColorClass}`}>
+                                                    {globalAverage} <span className="text-xs text-slate-500 font-normal">/ 100</span>
+                                                </div>
+                                                <div className="text-[9px] uppercase font-bold text-slate-400 tracking-wider">Madurez Global</div>
+                                            </div>
+                                            <div className="h-10 w-px bg-slate-800"></div>
+                                            <div>
+                                                <div className="text-xs font-bold text-slate-200">{globalNivel}</div>
+                                                <div className="text-[10px] text-slate-400">{completedCount} de 9 Bloques Evaluados</div>
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            onClick={generatePDFReport}
+                                            className="px-5 py-3 bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-bold rounded-xl shadow-xl flex items-center gap-2 text-xs transition transform active:scale-95"
+                                        >
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                            Descargar Reporte PDF
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* GLOBAL RADAR CHART & MATURITY SUMMARY */}
+                                <div className="grid lg:grid-cols-12 gap-6">
+                                    {/* RADAR 9 AXES */}
+                                    <div className="lg:col-span-6 glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                                        <h3 className="text-sm font-bold text-white mb-2 flex items-center justify-between">
+                                            <span>Mapeo Radar de los 9 Bloques Canvas</span>
+                                            <span className="text-xs text-slate-400 font-normal">Balance del Modelo</span>
+                                        </h3>
+                                        <div className="relative h-72 w-full">
+                                            <canvas ref={globalChartRef}></canvas>
+                                        </div>
+                                    </div>
+
+                                    {/* STATUS GRID SUMMARY OF ALL 9 BLOCKS */}
+                                    <div className="lg:col-span-6 glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-3">
+                                        <h3 className="text-sm font-bold text-white">Resumen de Evaluación por Bloque</h3>
+                                        <div className="grid sm:grid-cols-3 gap-2 flex-1">
+                                            {CANVAS_BLOCKS.map(block => {
+                                                const result = analysisResult[block.id];
+                                                const score = result ? result.overallScore : 0;
+                                                const hasData = result !== null;
+
+                                                return (
+                                                    <div 
+                                                        key={block.id}
+                                                        onClick={() => {
+                                                            setSelectedBlock(block.id);
+                                                            setActiveTab(hasData ? 'tablero' : 'diagnostico');
+                                                        }}
+                                                        className={`p-3 rounded-xl border transition cursor-pointer flex flex-col justify-between ${
+                                                            hasData 
+                                                                ? 'bg-slate-900/80 border-slate-800 hover:border-indigo-500/50' 
+                                                                : 'bg-slate-950/40 border-slate-900/60 opacity-60'
+                                                        }`}
+                                                    >
+                                                        <div className="text-[10px] text-slate-400 font-medium truncate">{block.name}</div>
+                                                        <div className="flex items-baseline justify-between mt-1">
+                                                            <span className={`text-base font-black ${hasData ? (score >= 75 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-rose-400') : 'text-slate-600'}`}>
+                                                                {hasData ? `${score}%` : 'S/D'}
+                                                            </span>
+                                                            <span className="text-[9px] text-indigo-400 underline">Ver</span>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* STRATEGIC PLAN ROADMAP CONSOLIDATED */}
+                                <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+                                    <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+                                        <h3 className="text-base font-bold text-white flex items-center gap-2">
+                                            <svg className="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                                            Plan de Acción Unificado y Hoja de Ruta Prioritaria
+                                        </h3>
+                                        <span className="text-xs text-slate-400">Implementación Priorizada a 30-60 Días</span>
+                                    </div>
+
+                                    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                        {["Semana 1", "Semana 2", "Semana 3", "Semana 4"].map((fase, idx) => (
+                                            <div key={idx} className="bg-slate-900/90 p-4 rounded-xl border border-slate-800 space-y-3">
+                                                <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                                                    <span className="text-xs font-black text-emerald-400 uppercase tracking-wider">{fase}</span>
+                                                    <span className="text-[10px] text-slate-500 font-bold">Fase {idx + 1}</span>
+                                                </div>
+                                                <ul className="space-y-2 text-xs text-slate-300">
+                                                    {CANVAS_BLOCKS.map(block => {
+                                                        const res = analysisResult[block.id];
+                                                        if (!res || !res.planAccion || !res.planAccion[idx]) return null;
+                                                        return (
+                                                            <li key={block.id} className="bg-slate-950 p-2 rounded-lg border border-slate-850">
+                                                                <span className="font-bold text-indigo-300 block text-[10px] mb-0.5">{block.shortName}:</span>
+                                                                <span className="text-slate-300 text-[11px] leading-tight block">{res.planAccion[idx].tarea}</span>
+                                                            </li>
+                                                        );
+                                                    })}
+                                                    {completedCount === 0 && (
+                                                        <li className="text-slate-500 italic text-[11px]">Responde a los bloques para ver las tareas consolidadas.</li>
+                                                    )}
+                                                </ul>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* FOOTER DEL REPORTE */}
+                                <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 text-center text-xs text-slate-400">
+                                    Reporte de Mentoría de Modelo de Negocio • Generado para {formData.companyName || "Empresa"} • Basado en el Canvas de Alexander Osterwalder
+                                </div>
+
+                            </div>
+                        )}
+                    </main>
+
+                    {/* FOOTER */}
+                    <footer className="border-t border-slate-800/80 bg-slate-950 py-4 mt-8">
+                        <div className="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+                            Business Model Canvas Mentor • Basado en Alexander Osterwalder • Módulo Completo de 9 Bloques
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        const rootElement = document.getElementById('root');
+        const root = ReactDOM.createRoot(rootElement);
+        root.render(<App />);
+    </script>
+</body>
+</html>
